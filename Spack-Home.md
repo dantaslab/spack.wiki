@@ -1,19 +1,19 @@
 Welcome to the spack wiki! Here you will find some basic usage tips for new spack users, all adapted from [the Spack website.](https://spack.io/)
 
-=Spack=
-[https://www.youtube.com/watch?v=4wUqy0ZW3Fk Intro to Spack] is a very good video. You don't need to watch the whole thing because some of it is specific to NMSU, but here are some timestamps:
-*0:00-15:49 Introduction (intro to packages and package managers)
-*15:49-29:36 Spack on Discovery (not as helpful)
-*29:36-45:08 Installing Spack (already done by Brian and Eric)
-*45:08-1:40:17 Spack Advanced Usage 
-**45:08-50:16: package specs and info
-**50:16-53:04: (un)installing packages
-**53:04-55:25: creating a custom package repository
-**55:25-59:06: creating new or custom packages (for uploading to the Dantas Lab Github)
-**59:06-1:02:55: spack environments
-**1:02:55-end: Demo
+# Spack
+[This](https://www.youtube.com/watch?v=4wUqy0ZW3Fk) is a very good video. You don't need to watch the whole thing because some of it is specific to NMSU, but here are some timestamps:
+* 0:00-15:49 Introduction (intro to packages and package managers)
+* 15:49-29:36 Spack on Discovery (not as helpful)
+* 29:36-45:08 Installing Spack (already done by Brian and Eric)
+* 45:08-1:40:17 Spack Advanced Usage 
+* *45:08-50:16: package specs and info
+* *50:16-53:04: (un)installing packages
+* *53:04-55:25: creating a custom package repository
+* *55:25-59:06: creating new or custom packages (for uploading to the Dantas Lab Github)
+* *59:06-1:02:55: spack environments
+* *1:02:55-end: Demo
 
-==Installing a new Spack package==
+## Installing a new Spack package
 First, make sure the package hasn't already been installed.
 <pre>
 spack find # Lists all packages already installed
@@ -34,7 +34,7 @@ If you need a specific version, you can use
 spack versions <package_name>
 </pre>
 
-==Creating a new Spack package==
+## Creating a new Spack package
 To do any spack work, you should always be in an interactive session within a screen:
 <pre>
 #Opens a screen called spackworking:
@@ -95,7 +95,7 @@ Make sure to unload the package when you're done:
 eval $(spack unload --sh <package_name>) 
 </pre>
 
-==Debugging/Common Errors==
+## Debugging/Common Errors
 Errors during installation:
 
 use_2to3
@@ -202,8 +202,8 @@ git commit -m “<package_name>: bug fix” #name this something short but descr
 git push origin package/<package_name> --set-upstream # don’t need to follow a link and confirm, it’ll automatically go to the same pull request
 </pre>
 
-==Misc Spack things==
-===Files in /ref/gdlab/software/===
+## Misc Spack things
+### Files in /ref/gdlab/software/
 *spack: points to the current installation of spack
 **.gitignore: a file listing all of the files we don't want to regularly update when we sync with Github. This is a boilerplate doc that will ignore all caches and unimportant/temporary files.
 **/var/spack/repos/builtin/packages: stores all of the packages installed directly from spack 
@@ -214,7 +214,7 @@ git push origin package/<package_name> --set-upstream # don’t need to follow a
 *spack-gdlab-repo: spack repository for the Dantas Lab, where custom/new packages go for lab use
 *spack-repo: a copy of Brian and Eric's spack repository
 
-===Setting up the Dantas Lab Spack Github Repo===
+### Setting up the Dantas Lab Spack Github Repo
 <strong>Only needed to be done once by cluster czar! This is just information for the future.</strong>
 
 First, set up the new repo on Github. You'll need to have Dantas Lab user permissions.
@@ -223,7 +223,7 @@ Then, set up an SSH key so you can access Github from the cluster. In the termin
 <pre>
 ssh-keygen -t ed25519 -C 
 </pre>
-And follow the directions to set up your key. I set my password to mdrbugs1, choose something easy to remember. The take your key and register it on your Github in Profile->Settings->SSH and GPG Keys->New SSH Key.
+And follow the directions to set up your key. Choose something easy to remember. The take your key and register it on your Github in Profile->Settings->SSH and GPG Keys->New SSH Key.
 
 Then, navigate to the new software storage area and clone in the repo.
 <pre>
@@ -251,7 +251,7 @@ Finally, we'll need to add this repo as a spack repo. This has not been done yet
 spack repo add --scope site /ref/gdlab/software/spack-gdlab-repo/
 </pre>
 
-===Creating a new spack repo===
+### Creating a new spack repo
 If you haven't already made a repo on Github and pulled it to the cluster, this will create a repository (basically a directory) and add some basic files to it (a .yaml and a packages directory).
 <pre>
 spack repo create <repo_name>
