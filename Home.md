@@ -203,23 +203,30 @@ Sometimes there are non-essential dependencies that can be added to expand funct
 ```
 
 # Creating a new spack package
-To do any spack work, you should always be in an interactive session within a screen:
+
+If the software you want is not available on the spack repo, you can create a spack package if the source code or binaries exist somewhere online (usually github or PyPI).
+
+## Basics
+
+First, start an interactive session, since you shouldn't do spack work on the login server. You'll also need the URL for the source code. One github, this is usually under "Releases" and on PyPI it's under "Download files". Once you have the URL for the `.tar.gz` archive, the command to make a new spack package is `spack create`. Spack will automatically fetch the software, calculate the hashsum, and make a best guess as to the type of build system (python, autotools, cmake, etc.). Based on this information, spack will create a package template with a lot of boilerplate code filled in for you.
+
 ```
-#Opens a screen called spackworking:
-screen -S spackworking
-#Requests an interactive session:
-srun --mem=8000 --cpus-per-task=4 -J interactive -p interactive --pty /bin/bash -l
+% spack create https://github.com/biobakery/MetaPhlAn/archive/refs/tags/4.0.3.tar.gz           
+==> This looks like a URL for MetaPhlAn
+==> Found 1 version of metaphlan:
+  
+  4.0.3  https://github.com/biobakery/MetaPhlAn/archive/refs/tags/4.0.3.tar.gz
+
+==> Fetching https://github.com/biobakery/MetaPhlAn/archive/refs/tags/4.0.3.tar.gz
+==> This package looks like it uses the python build system
+==> Changing package name from metaphlan to py-metaphlan
+==> Created template for py-metaphlan package
 ```
 
-Then, navigate to the Dantas Lab Github Repo on the cluster
-```
-cd /ref/gdlab/software/spack-gdlab-repo/packages/
-```
+The spack package is just a python file named `package.py`, which you can directly open with vim/nano or use the `spack edit <package_name>` command to open it in your default text editor. Spack will automatically add most of the necessary parts, but you'll need to manually add any dependencies or variants. It will also mark lines that you may need to edit by marking them with a `# TODO` flag. 
 
-To create a new spack package, you'll need to run the following command with the url that you would use to download the source code for the software. The url will look like this: https://github.com/biobakery/phylophlan/archive/refs/tags/3.0.2.tar.gz
-```
-spack create <url>
-```
+
+
 This will fetch the code, create a package file (package.py), and open the package.py file in vim. You'll have to update all the parts of that file that say FIXME. Will likely need to add in software descriptions, required dependencies, the config arguments needed, and variants. You can usually find the software dependencies on the Github website, like [https://github.com/biobakery/phylophlan/wiki#requirements here (Phylophlan dependencies)]. 
 
 To find the spack name for these dependencies (what to load), you can exit the editor and run
