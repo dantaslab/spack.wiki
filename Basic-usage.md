@@ -1,4 +1,4 @@
-# Basic usage
+# Getting started
 
 [This](https://www.youtube.com/watch?v=4wUqy0ZW3Fk) is a very good video. You don't need to watch the whole thing because some of it is specific to NMSU, but here are some timestamps:
 * 0:00-15:49 Introduction (intro to packages and package managers)
