@@ -13,7 +13,7 @@
   * 1:02:55-end: Demo
 
 
-## Searching for available packages
+# Searching for available packages
 
 To see if the software you want is available on spack, use the `spack list` command. This may take a minute the first time you run it, as spack is caching the repository information:
 
@@ -84,7 +84,7 @@ Run Dependencies:
 This will list a lot of info including the website, all available versions for install, build variants, dependencies, etc. It's good to confirm that this is the correct software and version that you need before you install. If you just need to know the available versions, you can use the `spack versions` command.
 
 
-## Searching for installed packages
+# Searching for installed packages
 
 To see what packages are already installed, use the `spack find` command:
 
@@ -130,7 +130,7 @@ py-biopython@1.79  py-biopython@1.79
 
 This is not a bug; it is expected (although unintuitive) behavior. If you're curious, you can read about why that is here.
 
-## Installing a new package
+# Installing a new package
 
 If the package you want isn't already installed, and is available on the spack repository, then you can install it yourself. You should never install packages on the login server, so first make sure to start an interactive session:
 
@@ -186,7 +186,7 @@ At first it will look like it's not doing anything, but this is normal. Spack fi
 [+] /ref/gdlab/software/spack-0.18.0/opt/spack/linux-rocky8-x86_64/gcc-8.5.0/raxml-8.2.12-2lrsmusw3qdnhv7hfhwjuplqerhwzob4
 ```
 
-### Specifying versions and variants
+## Specifying versions and variants
 
 You can explicitly declare versions with `@`: 
 
