@@ -2,4 +2,4 @@ Welcome to the Dantas lab spack wiki! Here you will find some tips for new spack
 
 Check out the sections on the sidebar, or click the links below:
 * [Basic spack usage](https://github.com/dantaslab/spack/wiki/Basic-usage)
-* [Creating a new spack package or updating an existing package](https://github.com/dantaslab/spack/wiki/Building-pacakges)
+* [Creating a new spack package or updating an existing package](https://github.com/dantaslab/spack/wiki/Building-packages)
