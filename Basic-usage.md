@@ -128,7 +128,7 @@ py-biopython@1.79  py-biopython@1.79
 ==> 2 installed packages
 ```
 
-This is not a bug; it is expected (although unintuitive) behavior. If you're curious, you can read about why that is here.
+This is not a bug; it is expected (although unintuitive) behavior. If you're curious, [you can read about why that is here.](https://github.com/dantaslab/spack/wiki/Misc#why-are-multiple-copies-of-the-same-thing-installed)
 
 # Installing a new package
 
