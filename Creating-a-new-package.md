@@ -61,6 +61,13 @@ You can also specify conditional dependencies by passing any part of the spec to
 depends_on("pilon", when="@:0.4.9")
 depends_on("mpi", when="+mpi")
 ```
+There are also different dependency types that [you can read about here](https://spack.readthedocs.io/en/latest/packaging_guide.html#dependency-types), but the tl;dr is
+
+* "build" = this is required to build the pacakge
+* "link" = usually a library that needs to be linked during compilation
+* "run" = this is not required to build, but required to run
+
+If the dependency type is not specified, Spack uses a default of `("build", "link")`. Non-compiled packages like Python modules commonly use `("build", "run")` because the package needs to be in `PATH` and `PYTHONPATH` during the build process and later when a user wants to run the package.
 
 Spack uses the `conflicts` directive to specify conflicts, which tells spack that this package is incompatible with certain specs. For example, this tells spack that this package will not work at all on ARM CPUs (like Apple Silicon)
 
@@ -80,7 +87,7 @@ There is a LOT you can modify in the `package.py`. You can patch files, set envi
 
 # Updating an existing package
 
-If a spack package already exists, but it out-of-date, the simplest addition is adding a new version. To do this, all you need to do is add the new version number (newer versions go at the top of the list) and sha256sum for the archive
+If a spack package already exists, but is out-of-date, adding a new version should be very simple. Asuming there are no changes to dependencies, all you need to do is add the new version number (newer versions go at the top of the list) and sha256sum for the archive
 
 ```
 ...
@@ -90,7 +97,12 @@ If a spack package already exists, but it out-of-date, the simplest addition is 
 ...
 ```
 
-You might need to also update the dependencies, which should be listed on the software's website
+You might need to also update the dependencies, which should be listed on the software's website. For example, a newer versions might require newer depedencies
+
+```
+depends_on("py-numpy@1.21.3:", when="@1.2.0:", type=("build", "run"))
+depends_on("py-numpy@1.8.0:",  when="@0.9.5:1.0.18", type=("build", "run"))
+```
 
 # Creating a new package
 
@@ -115,33 +127,80 @@ First, start an interactive session, since you shouldn't do spack work on the lo
 
 This will create and open the `package.py` in your default text editor. Spack will automatically add most of the necessary parts, but you'll need to manually add any dependencies or variants. It will also mark lines that you may need to edit by marking them with a `FIXME` flag. Once you're done, you can save and exit. If you need to edit the `package.py` again, you can directly open it in vim/nano or use the `spack edit <package_name>` command.
 
+## Testing your package
+
+Before you try to install anything, you can see if it's possible to build your package using the `spec` command. Spack will take the spec you give it (your package name) and return everything else that it needs to install. This may take a minute because behind the scenes spack is figuring out what dependencies needs to be installed, what versions are compatible, and what dependencies THOSE packages have.
+
+```
+% spack spec hmmer   
+Input spec
+--------------------------------
+hmmer
+
+Concretized
+--------------------------------
+hmmer@3.3.2%apple-clang@14.0.0~gsl+mpi build_system=generic arch=darwin-monterey-m1
+    ^openmpi@4.1.4%apple-clang@14.0.0~atomics~cuda~cxx~cxx_exceptions~gpfs~internal-hwloc~java~legacylaunchers~lustre~memchecker+romio+rsh~singularity+static+vt+wrapper-rpath build_system=autotools fabrics=none schedulers=none arch=darwin-monterey-m1
+        ^gnuconfig@2021-08-14%apple-clang@14.0.0 arch=darwin-monterey-m1
+        ^hwloc@2.8.0%apple-clang@14.0.0~cairo~cuda~gl~libudev+libxml2~netloc~nvml~oneapi-level-zero~opencl~pci~rocm libs=shared,static arch=darwin-monterey-m1
+            ^libxml2@2.10.1%apple-clang@14.0.0~python arch=darwin-monterey-m1
+                ^libiconv@1.16%apple-clang@14.0.0 libs=shared,static arch=darwin-monterey-m1
+                ^xz@5.2.5%apple-clang@14.0.0~pic libs=shared,static arch=darwin-monterey-m1
+            ^ncurses@6.3%apple-clang@14.0.0~symlinks+termlib abi=none arch=darwin-monterey-m1
+        ^openssh@9.1p1%apple-clang@14.0.0+gssapi build_system=autotools arch=darwin-monterey-m1
+            ^krb5@1.19.3%apple-clang@14.0.0+shared build_system=autotools arch=darwin-monterey-m1
+                ^bison@3.8.2%apple-clang@14.0.0 build_system=autotools arch=darwin-monterey-m1
+                    ^m4@1.4.19%apple-clang@14.0.0+sigsegv patches=9dc5fbd,bfdffa7 arch=darwin-monterey-m1
+                        ^libsigsegv@2.13%apple-clang@14.0.0 arch=darwin-monterey-m1
+                ^diffutils@3.8%apple-clang@14.0.0 arch=darwin-monterey-m1
+                ^gettext@0.21.1%apple-clang@14.0.0+bzip2+curses+git~libunistring~libxml2+tar+xz build_system=autotools arch=darwin-monterey-m1
+                    ^tar@1.34%apple-clang@14.0.0 zip=pigz arch=darwin-monterey-m1
+                        ^pigz@2.7%apple-clang@14.0.0 arch=darwin-monterey-m1
+                        ^zstd@1.5.2%apple-clang@14.0.0+programs compression=none libs=shared,static arch=darwin-monterey-m1
+            ^libedit@3.1-20210216%apple-clang@14.0.0 arch=darwin-monterey-m1
+            ^libxcrypt@4.4.31%apple-clang@14.0.0~obsolete_api build_system=autotools arch=darwin-monterey-m1
+            ^openssl@1.1.1q%apple-clang@14.0.0~docs~shared certs=mozilla patches=3fdcf2d arch=darwin-monterey-m1
+                ^ca-certificates-mozilla@2022-10-11%apple-clang@14.0.0 arch=darwin-monterey-m1
+        ^perl@5.34.1%apple-clang@14.0.0+cpanm+shared+threads arch=darwin-monterey-m1
+            ^berkeley-db@18.1.40%apple-clang@14.0.0+cxx~docs+stl patches=26090f4,b231fcc arch=darwin-monterey-m1
+            ^bzip2@1.0.8%apple-clang@14.0.0~debug~pic+shared arch=darwin-monterey-m1
+            ^gdbm@1.19%apple-clang@14.0.0 arch=darwin-monterey-m1
+                ^readline@8.1.2%apple-clang@14.0.0 arch=darwin-monterey-m1
+        ^pkgconf@1.8.0%apple-clang@14.0.0 arch=darwin-monterey-m1
+        ^pmix@4.1.2%apple-clang@14.0.0~docs+pmi_backwards_compatibility~restful build_system=autotools arch=darwin-monterey-m1
+            ^libevent@2.1.12%apple-clang@14.0.0+openssl build_system=autotools arch=darwin-monterey-m1
+        ^zlib@1.2.13%apple-clang@14.0.0+optimize+pic+shared arch=darwin-monterey-m1
+```
+
+If you get something like that returned, you're good! Some common errors you may see are:
+
+* `==> Error: Package 'DOES-NOT-EXIST' not found.` 
+  * Problem: some dependency does not currently exist in spack's repo
+  * Solution: you need to make a new package
+* `==> Error: No valid version for 'OUT-OF-DATE-PACKAGE' satisfies '@0.20:'`
+  * Problem: some dependency requires a version that is not currently on spack
+  * Solution: you need to update that package and add the required version(s)
+
+If you are still getting errors after updating the packages, you may be dealing with conflicting or circular dependencies. [Welcome to dependency hell; this is not an easy problem to solve.](https://en.wikipedia.org/wiki/Dependency_hell).
+
+## Installing your package
+
+Once you have a working spec, you can install your package. I *HIGHLY* recommend keeping track of the `STDOUT` and `STDERR` to fix any errors that pop up. You can use spack's built-in log file option or just use `tee` to save to a file
+
+```
+spack install <package_name> 2>&1 | tee <package_name>.log
+```
+
+When first testing out a package, it is likely that something will break or refuse to install. I can't give a lot of specific advice since it's very situation-dependent. Spack does have useful error messages, though, and the log files kept in the staging area are full of useful information. I'll list some common installation issues and how to solve them below
+
+## Testing your installation
+
+If everything appears to have installed correctly, then you should always test the software to make sure it's behaving as expected. It's not uncommon for something not raise errors during installation, but then fail to run because it's missing some dependency or failed to build correctly. At the very minimum, you should load the package and try to print the help message. If it runs without errors, then try to run the software with a small amount of test data to make sure it will run as expected. You'll need to check the software's docs to see what commands to run and if they provide any test data.
+
+## Debugging/Fixing common errors
+
+
 UPDATED ABOVE
-
-Once you think you've updated everything properly, save your changes and then run:
-```
-spack install <newpackage>
-```
-This could take 30 seconds to a few minutes. See below for common errors/debugging. If everything runs well, then it's time to test if it works!
-
-To load the package into your interactive session, we first want to make sure the commands exists. Spack writes all of it's commands out in a string, and then runs that string. So first we'll check that the string exists:
-```
-spack load --sh <package_name>
-```
-This should produce a lot of text that includes file paths to the dependencies. If this looks right, you can run
-```
-eval $(spack load --sh <package_name>) 
-```
-To load the package. Then, find whatever the package command is and see if you can run the help command. This should be on the software Github, and will be something like the following:
-```
-metaphlan --help
-phylophlan.py -h
-```
-If you see all the options for the software, it's (theoretically) working! If not, try some of the debugging options below. 
-
-Make sure to unload the package when you're done:
-```
-eval $(spack unload --sh <package_name>) 
-```
 
 ## Debugging/Common Errors
 Errors during installation:
