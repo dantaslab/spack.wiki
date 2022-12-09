@@ -199,3 +199,29 @@ Sometimes there are non-essential dependencies that can be added to expand funct
 ```
 % spack install raxml+pthreads
 ```
+
+# Loading and unloading packages
+
+To load software into your current environment, use the `spack load` command. This will just generate the commands to load all the software and dependencies into your `PATH`, so you need to wrap everything in `eval` to actually execute those commands:
+
+```
+eval $( spack load --sh <package-name> )
+```
+You can load specific versions or variants by specifying in the spec
+
+```
+eval $( spack load --sh py-metaphlan@3.1.0 )
+```
+
+If you get the error `==> Error: <spec> matches multiple packages.` then you need to be more specific. Sometimes, it appears that multiple copies of the same package are installed. This is not a bug, but you get around this by adding the hash to the spec
+
+```
+eval $( spack load --sh samtools/b7i6ude )
+```
+
+To unload the package from your current environment, use the `unload` command. You can name the spec specifically, or use the `--all` to unload everything if you've loaded multiple spec
+
+```
+eval $( spack unload --sh py-metaphlan )
+eval $( spack unload --sh --all )
+```
