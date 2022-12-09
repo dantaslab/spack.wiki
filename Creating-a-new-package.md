@@ -1,4 +1,4 @@
-**Note:** this guide is mostly for cluster czars or others who are interested in wading into the nitty-gritty of how spack works. It assumes that you have some working knowledge of python and linux, and are generally familiar with what a compiler is.
+**Note:** this guide is mostly for cluster czars or others who are interested in wading into the nitty-gritty of how spack works. It assumes that you have some working knowledge of python and linux, and are generally familiar with what a compiler is. For more detailed notes, check the [official spack docs](https://spack-tutorial.readthedocs.io/en/latest/tutorial_packaging.html#) and [advanced packaging guide](https://spack-tutorial.readthedocs.io/en/latest/tutorial_advanced_packaging.html).
 
 # General structure of a spack package
 
@@ -13,7 +13,7 @@ Because spack supports a multitude of build systems, every package is going to l
 
 ## Example package
 
-Let's look at a very simple package like metaphlan:
+Let's look at a very simple package:
 
 ```
 # Copyright 2013-2022 Lawrence Livermore National Security, LLC and other
@@ -25,41 +25,72 @@ Let's look at a very simple package like metaphlan:
 from spack.package import *
 
 
-class PyMetaphlan(PythonPackage):
-    """MetaPhlAn is a computational tool for profiling the composition of
-    microbial communities (Bacteria, Archaea and Eukaryotes) from metagenomic
-    shotgun sequencing data (i.e. not 16S) with species-level."""
+class PyNcbiGenomeDownload(PythonPackage):
+    """Scripts to download genomes from the NCBI FTP servers"""
 
-    homepage = "https://github.com/biobakery/MetaPhlAn/"
-    pypi = "MetaPhlAn/MetaPhlAn-4.0.2.tar.gz"
+    homepage = "https://github.com/kblin/ncbi-genome-download/"
+    pypi = "ncbi-genome-download/ncbi-genome-download-0.3.1.tar.gz"
 
-    version("4.0.2", sha256="2549fdf2de97a0024551a7bb8d639613b8a7b612054506c88cdb719353f466ff")
-    version("3.1.0", sha256="4e7a7a36d07ed6f4f945afc4216db7f691d44a22b059c2404c917a160a687a6b")
+    version("0.3.1", sha256="74675e94f184b8d80429641b27ed6d46ed81028d95156337de6d09f8dd739c6e")
 
-    depends_on("python@3.7:", type=("build", "run"))
     depends_on("py-setuptools", type="build")
-    depends_on("py-numpy", type=("build", "run"))
-    depends_on("py-h5py", type=("build", "run"))
-    depends_on("py-biom-format", type=("build", "run"))
-    depends_on("py-biopython", type=("build", "run"))
-    depends_on("py-pandas", type=("build", "run"))
-    depends_on("py-scipy", type=("build", "run"))
-    depends_on("py-hclust2", type=("build", "run"), when="@4.0.2:")
-    depends_on("py-requests", type=("build", "run"))
-    depends_on("py-dendropy", type=("build", "run"))
-    depends_on("py-pysam", type=("build", "run"))
-    depends_on("py-cmseq", type=("build", "run"))
-    depends_on("py-phylophlan", type=("build", "run"))
-    depends_on("py-matplotlib", type=("build", "run"))
-    depends_on("bowtie2@2.3:", type=("build", "run"))
-    depends_on("muscle@3.8.1551:", type=("build", "run"))
-    depends_on("blast-plus@2.6:", type=("build", "run"))
-    depends_on("raxml@8.2.10:", type=("build", "run"))
-    depends_on("samtools@1.9:", type=("build", "run"))
+    depends_on("py-appdirs", type=("build", "run"))
+    depends_on("py-requests@2.4.3:", type=("build", "run"))
+    depends_on("py-tqdm", type=("build", "run"))
 ```
 
+The `package.py` includes a short description, a link to the website, and since it's a python package the location at PyPI where the source code is hosted. For each available version, there will be a sha256 hash for the downloaded archive (spack will automatically check this before install). Below is listed all the dependencies for `py-ncbi-genome-download`, but you'll notice that python is not one of them. This is because spack assumes that any `PythonPackage` needs a python/pip/wheel dependency. Spack is smart and will make certain assumptions about the software based on its build system.
+
+## Dependencies and conflicts
+
+Spack uses the `depends_on` directive to specify dependencies, which tells Spack that it must ensure these packages are installed before it can build this package. The dependency must be the same name as what spack knows it as (eg. metaphlan is called "py-metaphlan"):
+
+```
+depends_on("py-tqdm")
+```
+
+You can also specify version restrictions. The following tells spack that this package requires hmmer verion >=3.3.2
+
+```
+depends_on("hmmer@3.3.2:")
+```
+
+You can also specify conditional dependencies by passing any part of the spec to `when`. The following 2 lines tell spack that pilon is only a dependency when installing version <= 0.4.9, and mpi is a dependency when installing the mpi variant. You can also pass things like platform, OS, and compiler. 
+
+```
+depends_on("pilon", when="@:0.4.9")
+depends_on("mpi", when="+mpi")
+```
+
+Spack uses the `conflicts` directive to specify conflicts, which tells spack that this package is incompatible with certain specs. For example, this tells spack that this package will not work at all on ARM CPUs (like Apple Silicon)
+
+```
+conflicts("target=aarch64:", msg="infernal is only available for x86_64 and PowerPC")
+```
+
+Like `depends_on`, you can also specify any part of the spec (e.g. version, compiler, OS) using the `when` argument
+
+```
+conflicts("cuda@:.6", when="@:1.0 +cuda")
+```
+
+## Other parts
+
+There is a LOT you can modify in the `package.py`. You can patch files, set environmental variables, override the install process, add compiler arguments, and much more. For information on this, check out the official spack docs.
 
 # Updating an existing package
+
+If a spack package already exists, but it out-of-date, the simplest addition is adding a new version. To do this, all you need to do is add the new version number (newer versions go at the top of the list) and sha256sum for the archive
+
+```
+...
+16 +   version("1.2.1", sha256="33907aa7bbf029f8345e33df80d5c89b7a719041f55ece4f7470cd061c8eff76")
+17     version("1.0.13", sha256="ffb7e4966c0fac07c7e6e7db6f6eb5b48587fa83987f8a68efbaff2afb7da82e")
+18     version("1.0.11", sha256="e475d9817d12fa771dbccc80f47758b742fc67c25261dc8ca0c0dc898c2a5190")
+...
+```
+
+You might need to also update the dependencies, which should be listed on the software's website
 
 # Creating a new package
 
@@ -82,27 +113,10 @@ First, start an interactive session, since you shouldn't do spack work on the lo
 ==> Created template for py-metaphlan package
 ```
 
-The spack package is just a python file named `package.py`, which you can directly open with vim/nano or use the `spack edit <package_name>` command to open it in your default text editor. Spack will automatically add most of the necessary parts, but you'll need to manually add any dependencies or variants. It will also mark lines that you may need to edit by marking them with a `# TODO` flag. 
+This will create and open the `package.py` in your default text editor. Spack will automatically add most of the necessary parts, but you'll need to manually add any dependencies or variants. It will also mark lines that you may need to edit by marking them with a `FIXME` flag. Once you're done, you can save and exit. If you need to edit the `package.py` again, you can directly open it in vim/nano or use the `spack edit <package_name>` command.
 
+UPDATED ABOVE
 
-
-This will fetch the code, create a package file (package.py), and open the package.py file in vim. You'll have to update all the parts of that file that say FIXME. Will likely need to add in software descriptions, required dependencies, the config arguments needed, and variants. You can usually find the software dependencies on the Github website, like [https://github.com/biobakery/phylophlan/wiki#requirements here (Phylophlan dependencies)]. 
-
-To find the spack name for these dependencies (what to load), you can exit the editor and run
-```
-#to see if it's already installed:
-spack find <name>
-#to see if it exists on spack
-spack list <name>
-```
-If the package is on spack but not installed yet, you'll need to run 
-```
-spack install <package_needed>
-```
-To install it first. If the package is not on spack at all, you'll need to make a custom package for that dependency before you can make the original package you wanted. If the dependencies say something like Python (version >=3.0), you can indicated the >=3.0 using a colon like this:
-```
-depends_on('python@3:')
-```
 Once you think you've updated everything properly, save your changes and then run:
 ```
 spack install <newpackage>
