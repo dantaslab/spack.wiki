@@ -15,7 +15,7 @@
 
 # Searching for available packages
 
-To see if the software you want is available on spack, use the `spack list` command. This may take a minute the first time you run it, as spack is caching the repository information:
+To see if the software you want is available to use with spack, use the `spack list` command. This may take a minute the first time you run it, as spack is caching the repository information. After it thinks about it, spack will print out a list of all the packages available for install/use on spack:
 
 ```
  % spack list blast
