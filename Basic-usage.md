@@ -86,7 +86,7 @@ This will list a lot of info including the website, all available versions for i
 
 # Searching for installed packages
 
-To see what packages are already installed, use the `spack find` command:
+The `spack list` command is just to search for packages that are available on the repo, it doesn't check to see what you currently have installed. To see what packages are installed on the HTCF, use the `spack find` command:
 
 ```
 % spack find   
