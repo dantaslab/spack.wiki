@@ -9,7 +9,7 @@ An environment is a useful way to bundle together all the software that you migh
 2) They are stable, so even if someone upgrades or changes a piece of software that you use it doesn't change what is installed in your environment
 3) An environment can be loaded as a whole into the user environment, so you only need a single line of code to load all your different software.
 
-Other package managers like [conda](https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html) and [pip](https://docs.python.org/3/tutorial/venv.html) offer this feature, but the way spack deploys them is a little environment:
+Other package managers like [conda](https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html) and [pip](https://docs.python.org/3/tutorial/venv.html) offer this feature, but the way spack deploys them is a little different:
 
 1) A spec installed “in” an environment is no different from the same spec installed anywhere else in Spack. Environments are assembled simply by collecting together a set of specs.
 2) Spack Environments may contain more than one spec of the same package.
